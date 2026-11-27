@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Earnings, Audience &amp; Community Helper</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Top Bar -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-6">
+      <div>
+        <h1 id="channelTitleHeading" class="text-2xl font-bold tracking-tight text-white">YouTube Earnings, Audience &amp; Community Helper</h1>
+        <p class="text-sm text-slate-400 mt-1">Live totals, run-rate projection, net subscriber growth, video actions, and comment replies</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="refreshLiveBtn" class="bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+          Refresh Live Data
+        </button>
+        <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium px-4 py-2 rounded-lg transition">
+          Upload CSV File
+          <input id="csvInput" type="file" accept=".csv" class="hidden" />
+        </label>
+        <button id="resetDemoBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium px-4 py-2 rounded-lg transition">
+          Show Sample Data
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex items-center gap-2 border-b border-slate-800 mt-6 overflow-x-auto">
+      <button data-tab="overview" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-sky-400 text-white flex items-center gap-2 whitespace-nowrap transition">
+        <span>Overview</span>
+      </button>
+      <button data-tab="videos" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
+        <span>Videos</span>
+        <span id="videosTabBadge" class="text-[11px] bg-slate-800 text-sky-300 px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button data-tab="comments" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
+        <span>Comments</span>
+        <span id="unansweredTabBadge" class="text-[11px] bg-slate-800 text-amber-300 px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div id="tab-overview" class="tab-panel">
+      <!-- Goal Progress, Run Rate & Non-Ad Income Box -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 mt-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-white">Monthly Goal: $</span>
+              <input id="goalInput" type="number" min="10" step="10" value="200"
+                class="w-24 bg-slate-950 border border-slate-700 text-white text-sm font-semibold rounded-md px-2.5 py-1 focus:outline-none focus:border-sky-500" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-emerald-300">+ Extra Income (Sponsors/Affiliates): $</span>
+              <input id="extraIncomeInput" type="number" min="0" step="5" value="0"
+                class="w-24 bg-slate-950 border border-slate-700 text-emerald-300 text-sm font-semibold rounded-md px-2.5 py-1 focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span id="runRateBadge" class="bg-amber-500/15 text-amber-300 font-medium px-2.5 py-1 rounded-md">
+              30-Day Pace: $0.00 / mo
+            </span>
+            <span id="recoverySummaryText" class="text-sky-300 font-medium">
+              About — monthly views needed
+            </span>
+          </div>
+        </div>
+
+        <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
+          <div id="recoveryBar" class="bg-gradient-to-r from-rose-500 via-sky-400 to-emerald-400 h-3 rounded-full transition-all duration-300" style="width: 15%"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:justify-between text-xs text-slate-400 gap-1">
+          <span id="recoveryCurrentLabel">$0.00 AdSense + $0.00 Extra = $0.00 total</span>
+          <span id="recoveryPctLabel">0.0% of goal</span>
+        </div>
+      </div>
+
+      <!-- Action Plan: Live Coaching + 3-Part Routine + Checklist -->
+      <div class="bg-slate-900 border border-sky-500/30 rounded-xl p-5 mt-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-white">Action Plan to Get Back on Track</h2>
+          <span class="text-xs bg-sky-500/15 text-sky-300 px-2.5 py-1 rounded-md">Straight-to-the-Point Steps</span>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-4">
+          <div class="text-xs uppercase tracking-wider text-sky-300 font-semibold mb-2">Priority Fixes Based on Your Current Numbers</div>
+          <ul id="nextStepsList" class="space-y-2 text-sm text-slate-200"></ul>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-950/50 border border-slate-800 rounded-lg p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-amber-300 mb-2">1. This Week (Quick Wins)</div>
+            <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+              <li>• Open the <strong>Videos</strong> tab and sort by <strong>28d Earned</strong> or <strong>Pace vs 1 Yr</strong>.</li>
+              <li>• Switch to the <strong>Comments</strong> tab to reply to unanswered viewer questions.</li>
+              <li>• Click <strong>Studio</strong> in the <strong>Videos</strong> tab to pin a comment + end screen/card.</li>
+            </ul>
+          </div>
+          <div class="bg-slate-950/50 border border-slate-800 rounded-lg p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-sky-300 mb-2">2. Every Week (Search &amp; Uploads)</div>
+            <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+              <li>• Film 1 video targeting an <strong>Untapped Idea</strong> in your Search Phrases table.</li>
+              <li>• Cross 8+ minutes when natural and turn on automatic mid-roll ads.</li>
+              <li>• Group related guides into playlists so viewers keep watching.</li>
+            </ul>
+          </div>
+          <div class="bg-slate-950/50 border border-slate-800 rounded-lg p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-2">3. Every Month (Growth &amp; Extra Pay)</div>
+            <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+              <li>• Record "Updated Edition" sequels for outdated tutorials.</li>
+              <li>• Track affiliate/sponsor income in the <strong>Extra Income</strong> box above.</li>
+              <li>• Check <strong>Net Subs</strong> (+Gained / -Lost) in the <strong>Videos</strong> tab.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800 pt-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Weekly Execution Checklist</span>
+            <button id="clearChecksBtn" class="text-xs text-slate-400 hover:text-white underline">Reset Checkmarks</button>
+          </div>
+          <div id="actionChecklist" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- 6 Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-xs uppercase tracking-wider text-slate-400">Total Subscribers</div>
+          <div id="kpiSubs" class="text-2xl font-bold text-white mt-2">0</div>
+          <div id="kpiSubsSub" class="text-xs text-slate-400 mt-1">All-time channel subscribers</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-xs uppercase tracking-wider text-slate-400">Total Video Views</div>
+          <div id="kpiTotalViews" class="text-2xl font-bold text-white mt-2">0</div>
+          <div id="kpiTotalViewsSub" class="text-xs text-slate-400 mt-1">All-time views across your channel</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-xs uppercase tracking-wider text-slate-400">Total Monthly Income (28d + Extra)</div>
+          <div id="kpiRev" class="text-2xl font-bold text-white mt-2">$0.00</div>
+          <div id="kpiRevSub" class="text-xs text-rose-400 mt-1">-100.0% vs $200 goal</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-xs uppercase tracking-wider text-slate-400">Pay per 1,000 Views</div>
+          <div id="kpiRpm" class="text-2xl font-bold text-white mt-2">$0.00</div>
+          <div class="text-xs text-slate-400 mt-1">AdSense earnings per 1k views</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-xs uppercase tracking-wider text-slate-400">Most Views by Country</div>
+          <div id="kpiTopViewsCountry" class="text-2xl font-bold text-sky-400 mt-2">—</div>
+          <div id="kpiTopViewsSub" class="text-xs text-slate-400 mt-1">Last 28 days</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="text-xs uppercase tracking-wider text-slate-400">Top Country Est. Earnings</div>
+          <div id="kpiTopMoneyCountry" class="text-2xl font-bold text-emerald-400 mt-2">—</div>
+          <div id="kpiTopMoneySub" class="text-xs text-slate-400 mt-1">Watch-time weighted share</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <h2 class="text-base font-semibold text-white mb-4">Monthly Earnings History vs. Goal</h2>
+          <canvas id="trendChart" height="140"></canvas>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <h2 class="text-base font-semibold text-white mb-4">Top Videos (Last 28 Days)</h2>
+          <canvas id="videoChart" height="140"></canvas>
+        </div>
+      </div>
+
+      <!-- Countries & Traffic Sources -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+            <h2 class="text-base font-semibold text-white">Where Viewers Live &amp; Est. Pay (28 Days)</h2>
+            <span class="text-xs text-slate-400">Watch-Weighted Est.</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-950/60 text-slate-400 text-xs uppercase">
+                <tr>
+                  <th class="px-5 py-3">Country</th>
+                  <th class="px-5 py-3 text-right">Views</th>
+                  <th class="px-5 py-3 text-right">Est. Pay / 1k</th>
+                  <th class="px-5 py-3 text-right">Est. Earned ($)</th>
+                </tr>
+              </thead>
+              <tbody id="countryTableBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+            <h2 class="text-base font-semibold text-white">Where Viewers Come From (28 Days)</h2>
+            <span class="text-xs text-slate-400">Watch-Weighted Est.</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-950/60 text-slate-400 text-xs uppercase">
+                <tr>
+                  <th class="px-5 py-3">How They Found You</th>
+                  <th class="px-5 py-3 text-right">Views</th>
+                  <th class="px-5 py-3 text-right">Share</th>
+                  <th class="px-5 py-3 text-right">Est. Earned ($)</th>
+                </tr>
+              </thead>
+              <tbody id="sourceTableBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Search Words (With Idea Matcher) & Devices -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+            <h2 class="text-base font-semibold text-white">Top Search Phrases &amp; Video Idea Gaps</h2>
+            <span class="text-xs text-slate-400">Matched vs. Your Titles</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-950/60 text-slate-400 text-xs uppercase">
+                <tr>
+                  <th class="px-5 py-3">Search Phrase</th>
+                  <th class="px-5 py-3 text-right">Views</th>
+                  <th class="px-5 py-3 text-right">Watch Mins</th>
+                  <th class="px-5 py-3 text-right">Content Status</th>
+                </tr>
+              </thead>
+              <tbody id="searchTermsBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+            <h2 class="text-base font-semibold text-white">Devices Viewers Watch On (28 Days)</h2>
+            <span class="text-xs text-slate-400">Phone vs. Computer</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-950/60 text-slate-400 text-xs uppercase">
+                <tr>
+                  <th class="px-5 py-3">Device</th>
+                  <th class="px-5 py-3 text-right">Views</th>
+                  <th class="px-5 py-3 text-right">Share</th>
+                  <th class="px-5 py-3 text-right">Watch Mins</th>
+                </tr>
+              </thead>
+              <tbody id="devicesBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Videos in #1 Country -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+          <h2 id="topCountryVideosTitle" class="text-base font-semibold text-white">Most Watched Videos in Your #1 Country (28 Days)</h2>
+          <span class="text-xs text-slate-400">By Views</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-950/60 text-slate-400 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3">Video Title</th>
+                <th class="px-5 py-3 text-right">Views in Country</th>
+                <th class="px-5 py-3 text-right">Watch Minutes</th>
+              </tr>
+            </thead>
+            <tbody id="countryVideosBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: DEDICATED VIDEOS & STUDIO ACTIONS TAB -->
+    <div id="tab-videos" class="tab-panel hidden mt-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="text-base font-semibold text-white">Your Videos &amp; Direct Studio Actions</h2>
+            <span id="dataSourceBadge" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md">Showing Sample Data</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-filter="all" class="filter-btn bg-sky-600 text-white text-xs font-medium px-3 py-1.5 rounded-md">All Videos</button>
+            <button data-filter="decaying" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium px-3 py-1.5 rounded-md">Slowing Down</button>
+            <button data-filter="lowrpm" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium px-3 py-1.5 rounded-md">Lower Pay (&lt;$1.80)</button>
+            <input id="searchInput" type="text" placeholder="Search title..." class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-md px-3 py-1.5 focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-950/60 text-slate-400 text-xs uppercase select-none">
+              <tr>
+                <th class="px-5 py-3">Video Title &amp; Quick Links</th>
+                <th data-sort="views" class="sort-th px-4 py-3 text-right cursor-pointer hover:text-white whitespace-nowrap">28d Views ↕</th>
+                <th data-sort="avgViewPct" class="sort-th px-4 py-3 text-right cursor-pointer hover:text-white whitespace-nowrap">Avg Watched ↕</th>
+                <th data-sort="netSubs" class="sort-th px-4 py-3 text-right cursor-pointer hover:text-white whitespace-nowrap">Net Subs ↕</th>
+                <th data-sort="decayPct" class="sort-th px-4 py-3 text-right cursor-pointer hover:text-white whitespace-nowrap">Pace vs 1 Yr ↕</th>
+                <th data-sort="rpm" class="sort-th px-4 py-3 text-right cursor-pointer hover:text-white whitespace-nowrap">Pay / 1k ↕</th>
+                <th data-sort="revenue" class="sort-th px-4 py-3 text-right cursor-pointer hover:text-white text-sky-300 whitespace-nowrap">28d Earned ↓</th>
+                <th class="px-5 py-3 whitespace-nowrap">Suggested Fix</th>
+              </tr>
+            </thead>
+            <tbody id="videoTableBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: DEDICATED COMMENTS INBOX -->
+    <div id="tab-comments" class="tab-panel hidden mt-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-white">Viewer Comments &amp; Quick Reply</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Dedicated comment inbox — reply directly to build subscriber loyalty and engagement</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-cfilter="all" class="cfilter-btn bg-sky-600 text-white text-xs font-medium px-3 py-1.5 rounded-md">All Comments</button>
+            <button data-cfilter="unanswered" class="cfilter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium px-3 py-1.5 rounded-md">Unanswered Only</button>
+          </div>
+        </div>
+        <div id="commentsList" class="divide-y divide-slate-800"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LIVE_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbzkTGDOs_GWT8L8AIc83l4vcuxWuHX7541866wLQfSzSfH6QN5teBUCz5TB7a19J9YtFg/exec';
+
+    const CHECKLIST_ITEMS = [
+      { id: 'c1', text: 'Open the Comments tab and reply to unanswered viewer questions to boost returning viewers' },
+      { id: 'c2', text: 'Open the Videos tab, sort by 28d Earned, open Studio on top 3 slowing videos, and pin a comment to a newer guide' },
+      { id: 'c3', text: 'Pick 1 "Untapped Idea" from Search Phrases and film a clear how-to / fix video' },
+      { id: 'c4', text: 'Make deep tutorials 8+ minutes (when natural) with automatic mid-roll ads enabled' },
+      { id: 'c5', text: 'Put related tutorials into a playlist and log sponsor/affiliate pay in Extra Income' },
+      { id: 'c6', text: 'Check 30-day pace and Net Subs weekly to stay on track for monthly goal' }
+    ];
+
+    let currentChannelStats = { subscribers: 0, totalViews: 0, title: 'My Channel', error: '' };
+    let currentVideos = [];
+    let currentCountries = [];
+    let currentSources = [];
+    let currentSearchTerms = [];
+    let currentDevices = [];
+    let currentCountryVideos = [];
+    let currentComments = [];
+    let activeTab = 'overview';
+    let activeFilter = 'all';
+    let commentFilter = 'all';
+    let searchQuery = '';
+    let sortField = 'revenue';
+    let sortDir = 'desc';
+
+    let trendData = {
+      labels: ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+      revenue: [200, 182, 165, 148, 130, 112, 95, 78, 62, 48, 37, 30]
+    };
+
+    const DEMO_VIDEOS = [
+      { videoId: 'dQw4w9WgXcQ', title: 'Complete Setup & Installation Guide (2024)', views: 6200, avgViewPct: 44.5, subsGained: 31, subsLost: 3, netSubs: 28, decayPct: -54.2, rpm: 2.60, revenue: 16.12, rev365: 140.00 },
+      { videoId: '9bZkp7q19f0', title: 'Full Feature Walkthrough & Hidden Settings', views: 3400, avgViewPct: 51.2, subsGained: 21, subsLost: 2, netSubs: 19, decayPct: -18.5, rpm: 2.10, revenue: 7.14, rev365: 85.00 },
+      { videoId: '3JZ_D3ELwOQ', title: 'Troubleshooting Connection & Performance Issues', views: 2100, avgViewPct: 39.0, subsGained: 13, subsLost: 2, netSubs: 11, decayPct: -41.0, rpm: 1.95, revenue: 4.10, rev365: 62.00 },
+      { videoId: 'L_jWHffIx5E', title: 'Beginner Quick-Start Tutorial', views: 1400, avgViewPct: 48.0, subsGained: 10, subsLost: 1, netSubs: 9, decayPct: 12.4, rpm: 1.40, revenue: 1.96, rev365: 22.00 },
+      { videoId: 'kJQP7kiw5Fk', title: 'Latest Update Review & Speed Test', views: 550, avgViewPct: 33.4, subsGained: 3, subsLost: 1, netSubs: 2, decayPct: -8.0, rpm: 1.24, revenue: 0.68, rev365: 9.50 }
+    ];
+
+    const DEMO_COUNTRIES = [
+      { country: 'Cambodia', views: 6800, watchMinutes: 18500, rpm: 1.35, revenue: 9.18 },
+      { country: 'United States', views: 2900, watchMinutes: 11200, rpm: 4.60, revenue: 13.34 },
+      { country: 'Thailand', views: 1850, watchMinutes: 4900, rpm: 1.75, revenue: 3.24 },
+      { country: 'Vietnam', views: 1200, watchMinutes: 3100, rpm: 1.40, revenue: 1.68 }
+    ];
+
+    const DEMO_SOURCES = [
+      { source: 'YouTube Search', views: 6400, watchMinutes: 19400, revenue: 15.80 },
+      { source: 'Suggested Videos', views: 4100, watchMinutes: 11800, revenue: 8.90 },
+      { source: 'Home / Subscriptions Feed', views: 2200, watchMinutes: 5100, revenue: 3.70 },
+      { source: 'Outside Websites & Apps', views: 950, watchMinutes: 1400, revenue: 1.60 }
+    ];
+
+    const DEMO_SEARCH_TERMS = [
+      { term: 'how to install and setup guide', views: 1840, watchMinutes: 6120 },
+      { term: 'fix connection error tutorial', views: 920, watchMinutes: 2890 },
+      { term: 'best hidden settings walkthrough', views: 610, watchMinutes: 2150 }
+    ];
+
+    const DEMO_DEVICES = [
+      { device: 'Mobile Phone', views: 9400, watchMinutes: 24100 },
+      { device: 'Computer / Laptop', views: 3650, watchMinutes: 13800 },
+      { device: 'Smart TV', views: 600, watchMinutes: 2200 }
+    ];
+
+    const DEMO_COUNTRY_VIDEOS = [
+      { title: 'Complete Setup & Installation Guide (2024)', views: 3100, watchMinutes: 9400 },
+      { title: 'Full Feature Walkthrough & Hidden Settings', views: 1850, watchMinutes: 5120 },
+      { title: 'Beginner Quick-Start Tutorial', views: 920, watchMinutes: 2340 }
+    ];
+
+    const DEMO_COMMENTS = [
+      {
+        threadId: 't1',
+        topCommentId: 'c101',
+        videoId: 'dQw4w9WgXcQ',
+        videoTitle: 'Complete Setup & Installation Guide (2024)',
+        author: 'Sokha Tech',
+        text: 'Thank you bro! Does this work on the newest version too?',
+        likeCount: 4,
+        replyCount: 0,
+        publishedAt: new Date(Date.now() - 3600 * 1000 * 5).toISOString(),
+        latestReply: ''
+      },
+      {
+        threadId: 't2',
+        topCommentId: 'c102',
+        videoId: '9bZkp7q19f0',
+        videoTitle: 'Full Feature Walkthrough & Hidden Settings',
+        author: 'Dara Chan',
+        text: 'Clear explanation, subscribed!',
+        likeCount: 2,
+        replyCount: 1,
+        publishedAt: new Date(Date.now() - 3600 * 1000 * 24).toISOString(),
+        latestReply: 'Thanks for watching and subscribing!'
+      }
+    ];
+
+    let trendChartInstance = null;
+    let videoChartInstance = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setActiveTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-tab') === tabName;
+        btn.className = isCurrent
+          ? 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-sky-400 text-white flex items-center gap-2 whitespace-nowrap transition'
+          : 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-2 whitespace-nowrap transition';
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+    }
+
+    function updateTabBadges(videos, comments) {
+      document.getElementById('videosTabBadge').textContent = String((videos || []).length);
+      const unanswered = (comments || []).filter(c => Number(c.replyCount || 0) === 0).length;
+      document.getElementById('unansweredTabBadge').textContent = unanswered > 0 ? `${unanswered} unanswered` : '0';
+    }
+
+    function getGoalAmount() {
+      const val = parseFloat(document.getElementById('goalInput')?.value);
+      return val > 0 ? val : 200;
+    }
+
+    function getExtraIncome() {
+      const val = parseFloat(document.getElementById('extraIncomeInput')?.value);
+      return val > 0 ? val : 0;
+    }
+
+    function loadSavedInputs() {
+      const savedGoal = localStorage.getItem('yt_monthly_goal');
+      const savedExtra = localStorage.getItem('yt_extra_income');
+      if (savedGoal && Number(savedGoal) > 0) document.getElementById('goalInput').value = savedGoal;
+      if (savedExtra && Number(savedExtra) >= 0) document.getElementById('extraIncomeInput').value = savedExtra;
+    }
+
+    function renderActionChecklist() {
+      const container = document.getElementById('actionChecklist');
+      let savedChecks = {};
+      try {
+        savedChecks = JSON.parse(localStorage.getItem('yt_action_checks') || '{}');
+      } catch (e) {
+        savedChecks = {};
+      }
+
+      container.innerHTML = CHECKLIST_ITEMS.map(item => {
+        const checked = Boolean(savedChecks[item.id]);
+        return `
+          <label class="flex items-start gap-2.5 bg-slate-950/60 border border-slate-800/90 rounded-lg px-3.5 py-2.5 cursor-pointer hover:border-slate-700 transition">
+            <input type="checkbox" data-check-id="${item.id}" ${checked ? 'checked' : ''}
+              class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500" />
+            <span class="${checked ? 'line-through text-slate-500' : 'text-slate-200'} text-xs leading-relaxed">${item.text}</span>
+          </label>
+        `;
+      }).join('');
+
+      container.querySelectorAll('input[type="checkbox"]').forEach(box => {
+        box.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-check-id');
+          savedChecks[id] = e.target.checked;
+          localStorage.setItem('yt_action_checks', JSON.stringify(savedChecks));
+          renderActionChecklist();
+        });
+      });
+    }
+
+    function renderCommentsSection(comments) {
+      updateTabBadges(currentVideos, comments);
+      const listEl = document.getElementById('commentsList');
+      const filtered = (comments || []).filter(c => commentFilter === 'all' || Number(c.replyCount || 0) === 0);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="px-5 py-8 text-center text-sm text-slate-400">
+          ${commentFilter === 'unanswered' ? 'All recent comments have replies!' : 'No recent comments loaded yet.'}
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.slice(0, 15).map(c => {
+        const dateLabel = c.publishedAt ? new Date(c.publishedAt).toLocaleDateString() : '';
+        const statusBadge = Number(c.replyCount || 0) > 0
+          ? `<span class="px-2 py-0.5 text-[11px] rounded bg-emerald-500/15 text-emerald-300">Replied (${c.replyCount})</span>`
+          : `<span class="px-2 py-0.5 text-[11px] rounded bg-amber-500/15 text-amber-300">Needs Reply</span>`;
+        const watchLink = c.videoId
+          ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(c.videoId)}&lc=${encodeURIComponent(c.topCommentId || '')}" target="_blank" rel="noopener" class="text-sky-400 hover:underline">${escapeHtml(c.videoTitle)} ↗</a>`
+          : escapeHtml(c.videoTitle);
+
+        return `
+          <div class="p-4 sm:p-5 hover:bg-slate-800/30 transition">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-white">${escapeHtml(c.author)}</span>
+                <span>on</span>
+                <span class="max-w-xs sm:max-w-md truncate">${watchLink}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span>${dateLabel}</span>
+                ${statusBadge}
+              </div>
+            </div>
+            <p class="text-sm text-slate-200 whitespace-pre-line mb-3">${escapeHtml(c.text)}</p>
+            ${c.latestReply ? `<div class="text-xs text-slate-400 bg-slate-950/70 border-l-2 border-emerald-500 pl-3 py-1.5 mb-3">Your latest reply: <span class="text-slate-300">${escapeHtml(c.latestReply)}</span></div>` : ''}
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" data-reply-input="${escapeHtml(c.topCommentId)}" placeholder="Write a reply to ${escapeHtml(c.author)}..."
+                class="flex-1 bg-slate-950 border border-slate-700 text-slate-100 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-sky-500" />
+              <button data-reply-btn="${escapeHtml(c.topCommentId)}"
+                class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition whitespace-nowrap">
+                Send Reply
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-reply-btn]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const parentId = btn.getAttribute('data-reply-btn');
+          const inputEl = listEl.querySelector(`[data-reply-input="${CSS.escape(parentId)}"]`);
+          const text = inputEl?.value.trim();
+          if (!text) return;
+
+          btn.disabled = true;
+          btn.textContent = 'Sending...';
+          try {
+            const res = await fetch(LIVE_ENDPOINT_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'replyComment', parentId, text })
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'Reply failed');
+
+            currentComments = currentComments.map(item =>
+              item.topCommentId === parentId
+                ? { ...item, replyCount: (item.replyCount || 0) + 1, latestReply: text }
+                : item
+            );
+            renderCommentsSection(currentComments);
+          } catch (err) {
+            alert('Could not post reply: ' + err.message);
+            btn.disabled = false;
+            btn.textContent = 'Send Reply';
+          }
+        });
+      });
+    }
+
+    function getSuggestedFix(v) {
+      const decay = Number(v.decayPct || 0);
+      if (decay <= -30) {
+        return '<span class="px-2 py-1 text-xs rounded bg-amber-500/20 text-amber-300 font-medium">Make an Updated Version + Link Here</span>';
+      }
+      if (v.rpm > 0 && v.rpm < 1.8) {
+        return '<span class="px-2 py-1 text-xs rounded bg-purple-500/20 text-purple-300 font-medium">Try 8+ Min Videos &amp; Auto Mid-Roll Ads</span>';
+      }
+      if (Number(v.avgViewPct || 0) > 0 && Number(v.avgViewPct || 0) < 35) {
+        return '<span class="px-2 py-1 text-xs rounded bg-rose-500/20 text-rose-300 font-medium">Tighten First 30 Seconds (Hook)</span>';
+      }
+      if (decay < 0) {
+        return '<span class="px-2 py-1 text-xs rounded bg-sky-500/20 text-sky-300 font-medium">Try a Fresher Thumbnail &amp; Title</span>';
+      }
+      return '<span class="px-2 py-1 text-xs rounded bg-emerald-500/20 text-emerald-300 font-medium">Doing Well — Add to a Playlist</span>';
+    }
+
+    function enrichWithEstimatedRevenue(items, totalAdRev) {
+      const hasDirectRev = items.some(i => Number(i.revenue || 0) > 0);
+      if (hasDirectRev) {
+        return items.map(i => {
+          const rev = Number(i.revenue || 0);
+          const views = Number(i.views || 0);
+          return {
+            ...i,
+            estRevenue: rev,
+            estRpm: views > 0 ? (rev / (views / 1000)) : 0
+          };
+        });
+      }
+
+      const totalWeight = items.reduce((sum, i) => sum + Number(i.watchMinutes || i.views || 0), 0);
+      return items.map(i => {
+        const weight = Number(i.watchMinutes || i.views || 0);
+        const views = Number(i.views || 0);
+        const estRev = totalWeight > 0 ? totalAdRev * (weight / totalWeight) : 0;
+        return {
+          ...i,
+          estRevenue: estRev,
+          estRpm: views > 0 ? (estRev / (views / 1000)) : 0
+        };
+      });
+    }
+
+    function getSearchTermMatchStatus(term, videos) {
+      const stopWords = new Set(['how', 'to', 'the', 'and', 'for', 'with', 'in', 'on', 'a', 'an', 'of', 'is', 'guide', 'tutorial']);
+      const keywords = String(term || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, '')
+        .split(/\s+/)
+        .filter(w => w.length > 2 && !stopWords.has(w));
+
+      if (keywords.length === 0) {
+        return '<span class="px-2 py-0.5 text-xs rounded bg-slate-800 text-slate-300">Broad Query</span>';
+      }
+
+      const matched = videos.some(v => {
+        const title = String(v.title || '').toLowerCase();
+        const hits = keywords.filter(kw => title.includes(kw)).length;
+        return hits >= Math.min(2, keywords.length);
+      });
+
+      return matched
+        ? '<span class="px-2 py-0.5 text-xs rounded bg-emerald-500/20 text-emerald-300">Covered</span>'
+        : '<span class="px-2 py-0.5 text-xs rounded bg-amber-500/20 text-amber-300 font-medium">Untapped Idea</span>';
+    }
+
+    function renderAudienceSections(countries, sources, searchTerms, devices, countryVideos, topCountryCode, totalAdRev, videos) {
+      const enrichedCountries = enrichWithEstimatedRevenue(countries, totalAdRev);
+      const enrichedSources = enrichWithEstimatedRevenue(sources, totalAdRev);
+
+      const byViews = [...enrichedCountries].sort((a, b) => Number(b.views || 0) - Number(a.views || 0));
+      const byMoney = [...enrichedCountries].sort((a, b) => Number(b.estRevenue || 0) - Number(a.estRevenue || 0));
+
+      const topViewsC = byViews[0];
+      const topMoneyC = byMoney[0];
+
+      document.getElementById('kpiTopViewsCountry').textContent = topViewsC ? topViewsC.country : '—';
+      document.getElementById('kpiTopViewsSub').textContent = topViewsC
+        ? `${Number(topViewsC.views || 0).toLocaleString()} views (last 28d)`
+        : 'Last 28 days';
+
+      document.getElementById('kpiTopMoneyCountry').textContent = topMoneyC ? topMoneyC.country : '—';
+      document.getElementById('kpiTopMoneySub').textContent = topMoneyC
+        ? `~$${Number(topMoneyC.estRevenue || 0).toFixed(2)} est. (~$${Number(topMoneyC.estRpm || 0).toFixed(2)} / 1k)`
+        : 'Watch-time weighted share';
+
+      document.getElementById('countryTableBody').innerHTML = byViews.length
+        ? byViews.slice(0, 10).map(c => `
+            <tr class="hover:bg-slate-800/40">
+              <td class="px-5 py-3 font-medium text-slate-200">${escapeHtml(c.country)}</td>
+              <td class="px-5 py-3 text-right text-slate-300">${Number(c.views || 0).toLocaleString()}</td>
+              <td class="px-5 py-3 text-right text-slate-300">$${Number(c.estRpm || 0).toFixed(2)}</td>
+              <td class="px-5 py-3 text-right font-semibold text-emerald-300">$${Number(c.estRevenue || 0).toFixed(2)}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="4" class="px-5 py-4 text-center text-slate-400">No country data yet.</td></tr>';
+
+      const totalSourceViews = enrichedSources.reduce((sum, s) => sum + Number(s.views || 0), 0);
+      document.getElementById('sourceTableBody').innerHTML = enrichedSources.length
+        ? enrichedSources.slice(0, 10).map(s => {
+            const share = totalSourceViews > 0 ? ((Number(s.views || 0) / totalSourceViews) * 100).toFixed(1) : '0.0';
+            return `
+              <tr class="hover:bg-slate-800/40">
+                <td class="px-5 py-3 font-medium text-slate-200">${escapeHtml(s.source)}</td>
+                <td class="px-5 py-3 text-right text-slate-300">${Number(s.views || 0).toLocaleString()}</td>
+                <td class="px-5 py-3 text-right text-sky-300">${share}%</td>
+                <td class="px-5 py-3 text-right font-semibold text-white">$${Number(s.estRevenue || 0).toFixed(2)}</td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="4" class="px-5 py-4 text-center text-slate-400">No traffic source data yet.</td></tr>';
+
+      document.getElementById('searchTermsBody').innerHTML = searchTerms.length
+        ? searchTerms.slice(0, 10).map(st => `
+            <tr class="hover:bg-slate-800/40">
+              <td class="px-5 py-3 font-medium text-slate-200">${escapeHtml(st.term)}</td>
+              <td class="px-5 py-3 text-right text-slate-300">${Number(st.views || 0).toLocaleString()}</td>
+              <td class="px-5 py-3 text-right text-slate-300">${Number(st.watchMinutes || 0).toLocaleString()}</td>
+              <td class="px-5 py-3 text-right">${getSearchTermMatchStatus(st.term, videos)}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="4" class="px-5 py-4 text-center text-slate-400">No search term data yet.</td></tr>';
+
+      const totalDevViews = devices.reduce((sum, d) => sum + Number(d.views || 0), 0);
+      document.getElementById('devicesBody').innerHTML = devices.length
+        ? devices.map(d => {
+            const share = totalDevViews > 0 ? ((Number(d.views || 0) / totalDevViews) * 100).toFixed(1) : '0.0';
+            return `
+              <tr class="hover:bg-slate-800/40">
+                <td class="px-5 py-3 font-medium text-slate-200">${escapeHtml(d.device)}</td>
+                <td class="px-5 py-3 text-right text-slate-300">${Number(d.views || 0).toLocaleString()}</td>
+                <td class="px-5 py-3 text-right text-sky-300">${share}%</td>
+                <td class="px-5 py-3 text-right text-slate-300">${Number(d.watchMinutes || 0).toLocaleString()}</td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="4" class="px-5 py-4 text-center text-slate-400">No device data yet.</td></tr>';
+
+      const headingCountry = topViewsC ? topViewsC.country : (topCountryCode || 'Top Country');
+      document.getElementById('topCountryVideosTitle').textContent =
+        `Most Watched Videos in ${headingCountry} (Last 28 Days)`;
+
+      document.getElementById('countryVideosBody').innerHTML = countryVideos.length
+        ? countryVideos.slice(0, 10).map(cv => `
+            <tr class="hover:bg-slate-800/40">
+              <td class="px-5 py-3 font-medium text-slate-200 max-w-lg truncate" title="${escapeHtml(cv.title)}">${escapeHtml(cv.title)}</td>
+              <td class="px-5 py-3 text-right text-slate-300">${Number(cv.views || 0).toLocaleString()}</td>
+              <td class="px-5 py-3 text-right text-slate-300">${Number(cv.watchMinutes || 0).toLocaleString()}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="3" class="px-5 py-4 text-center text-slate-400">No country video breakdown available yet.</td></tr>';
+    }
+
+    function renderNextSteps(videos, totalCombinedRev, blendedRpm, goal, countries, sources, searchTerms) {
+      const listEl = document.getElementById('nextStepsList');
+      const steps = [];
+
+      const fadingCandidates = [...videos]
+        .filter(v => Number(v.decayPct || 0) <= -25)
+        .sort((a, b) => Number(b.rev365 || b.revenue || 0) - Number(a.rev365 || a.revenue || 0));
+
+      if (fadingCandidates.length > 0) {
+        const topFading = fadingCandidates[0];
+        steps.push(
+          `<li><strong class="text-amber-300">Do First:</strong> "<em>${escapeHtml(topFading.title)}</em>" dropped <strong>${Math.abs(Number(topFading.decayPct)).toFixed(1)}%</strong> vs. its 1-year pace. Open the <strong>Videos</strong> tab and click <strong>Studio</strong> on that row to pin a comment + end screen linking to your newest related video.</li>`
+        );
+      } else {
+        steps.push(
+          `<li><strong class="text-emerald-300">Do First:</strong> Put your top guides into a playlist so viewers watch the next video automatically.</li>`
+        );
+      }
+
+      const gapDollars = Math.max(0, goal - totalCombinedRev);
+      const untappedTerm = searchTerms.find(st => getSearchTermMatchStatus(st.term, videos).includes('Untapped Idea'))?.term || searchTerms[0]?.term;
+      if (gapDollars > 0 && blendedRpm > 0) {
+        const extraViewsNeeded = Math.ceil((gapDollars / blendedRpm) * 1000);
+        const termHint = untappedTerm ? ` Top search opportunity: "<strong>${escapeHtml(untappedTerm)}</strong>"—film a dedicated guide on that phrase.` : '';
+        steps.push(
+          `<li><strong class="text-sky-300">View Target:</strong> You are <strong>$${gapDollars.toFixed(2)}</strong> below <strong>$${goal.toFixed(0)}/month</strong>. At <strong>$${blendedRpm.toFixed(2)}</strong> per 1k views, you need about <strong>${extraViewsNeeded.toLocaleString()}</strong> more monthly views.${termHint}</li>`
+        );
+      } else {
+        steps.push(
+          `<li><strong class="text-emerald-300">View Target:</strong> You hit your <strong>$${goal.toFixed(0)}/month</strong> combined income goal—keep a steady weekly upload schedule.</li>`
+        );
+      }
+
+      const unansweredCount = currentComments.filter(c => Number(c.replyCount || 0) === 0).length;
+      if (unansweredCount > 0) {
+        steps.push(
+          `<li><strong class="text-purple-300">Community Boost:</strong> You have <strong>${unansweredCount}</strong> unanswered recent comment${unansweredCount > 1 ? 's' : ''} in the <strong>Comments</strong> tab—replying quickly encourages repeat viewers and new subscribers.</li>`
+        );
+      }
+
+      listEl.innerHTML = steps.join('');
+    }
+
+    function updateSortHeaders() {
+      document.querySelectorAll('.sort-th').forEach(th => {
+        const field = th.getAttribute('data-sort');
+        const baseLabel = th.textContent.replace(/[↑↓↕]/g, '').trim();
+        if (field === sortField) {
+          th.textContent = `${baseLabel} ${sortDir === 'desc' ? '↓' : '↑'}`;
+          th.classList.add('text-sky-300');
+        } else {
+          th.textContent = `${baseLabel} ↕`;
+          th.classList.remove('text-sky-300');
+        }
+      });
+    }
+
+    function renderFilteredTable(videos) {
+      updateSortHeaders();
+      const filtered = videos.filter(v => {
+        const decay = Number(v.decayPct || 0);
+        const rpm = Number(v.rpm || 0);
+        const matchesFilter =
+          activeFilter === 'all' ||
+          (activeFilter === 'decaying' && decay <= -25) ||
+          (activeFilter === 'lowrpm' && rpm > 0 && rpm < 1.8);
+        const matchesSearch = !searchQuery || String(v.title || '').toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesFilter && matchesSearch;
+      });
+
+      const sortedFiltered = [...filtered].sort((a, b) => {
+        const getVal = (item) => {
+          if (sortField === 'netSubs') {
+            return item.netSubs !== undefined ? Number(item.netSubs) : Number(item.subsGained || 0);
+          }
+          return Number(item[sortField] || 0);
+        };
+        return sortDir === 'desc' ? getVal(b) - getVal(a) : getVal(a) - getVal(b);
+      });
+
+      const tbody = document.getElementById('videoTableBody');
+      if (sortedFiltered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">No videos match this filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = sortedFiltered.slice(0, 25).map(v => {
+        const decay = Number(v.decayPct || 0);
+        const decayText = `${decay > 0 ? '+' : ''}${decay.toFixed(1)}%`;
+        const decayColor = decay <= -25 ? 'text-rose-400' : decay < 0 ? 'text-amber-400' : 'text-emerald-400';
+
+        const gained = Number(v.subsGained || 0);
+        const lost = Number(v.subsLost || 0);
+        const net = v.netSubs !== undefined ? Number(v.netSubs) : (gained - lost);
+        const netColor = net > 0 ? 'text-emerald-300' : net < 0 ? 'text-rose-400' : 'text-slate-300';
+        const netLabel = `${net >= 0 ? '+' : ''}${net}`;
+        const subBreakdown = lost > 0 ? `<div class="text-[10px] text-slate-400">+${gained} / -${lost}</div>` : '';
+
+        const watchUrl = v.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(v.videoId)}` : '';
+        const studioUrl = v.videoId ? `https://studio.youtube.com/video/${encodeURIComponent(v.videoId)}/analytics/tab-overview/period-default` : '';
+        const linksHtml = v.videoId
+          ? `<div class="flex items-center gap-2 mt-1 text-[11px]">
+               <a href="${watchUrl}" target="_blank" rel="noopener" class="text-sky-400 hover:underline">Watch ↗</a>
+               <span class="text-slate-600">•</span>
+               <a href="${studioUrl}" target="_blank" rel="noopener" class="text-amber-300 hover:underline">Studio ↗</a>
+             </div>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="px-5 py-3.5 font-medium text-slate-200 max-w-md">
+              <div class="truncate" title="${escapeHtml(v.title)}">${escapeHtml(v.title)}</div>
+              ${linksHtml}
+            </td>
+            <td class="px-4 py-3.5 text-right text-slate-300 whitespace-nowrap">${Number(v.views || 0).toLocaleString()}</td>
+            <td class="px-4 py-3.5 text-right text-slate-300 whitespace-nowrap">${Number(v.avgViewPct || 0).toFixed(1)}%</td>
+            <td class="px-4 py-3.5 text-right font-medium ${netColor} whitespace-nowrap">${netLabel}${subBreakdown}</td>
+            <td class="px-4 py-3.5 text-right font-medium ${decayColor} whitespace-nowrap">${decayText}</td>
+            <td class="px-4 py-3.5 text-right text-slate-300 whitespace-nowrap">$${Number(v.rpm || 0).toFixed(2)}</td>
+            <td class="px-4 py-3.5 text-right font-semibold text-white whitespace-nowrap">$${Number(v.revenue || 0).toFixed(2)}</td>
+            <td class="px-5 py-3.5 whitespace-nowrap">${getSuggestedFix(v)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderDashboard(
+      videos,
+      sourceLabel,
+      countries = currentCountries,
+      sources = currentSources,
+      searchTerms = currentSearchTerms,
+      devices = currentDevices,
+      countryVideos = currentCountryVideos,
+      topCountryCode = 'US',
+      channelStats = currentChannelStats,
+      comments = currentComments
+    ) {
+      const sortedByRev = [...videos].sort((a, b) => Number(b.revenue || 0) - Number(a.revenue || 0));
+      currentVideos = sortedByRev;
+      currentCountries = countries;
+      currentSources = sources;
+      currentSearchTerms = searchTerms;
+      currentDevices = devices;
+      currentCountryVideos = countryVideos;
+      currentChannelStats = channelStats || currentChannelStats;
+      currentComments = comments || currentComments;
+
+      updateTabBadges(sortedByRev, currentComments);
+
+      document.getElementById('kpiSubs').textContent = Number(currentChannelStats.subscribers || 0).toLocaleString();
+      document.getElementById('kpiTotalViews').textContent = Number(currentChannelStats.totalViews || 0).toLocaleString();
+      document.getElementById('kpiSubsSub').textContent = currentChannelStats.error
+        ? `Check log: ${currentChannelStats.error}`
+        : 'All-time channel subscribers';
+
+      const goal = getGoalAmount();
+      const extraIncome = getExtraIncome();
+      const totalAdRev = sortedByRev.reduce((sum, v) => sum + Number(v.revenue || 0), 0);
+      const totalCombinedRev = totalAdRev + extraIncome;
+      const totalViews = sortedByRev.reduce((sum, v) => sum + Number(v.views || 0), 0);
+      const blendedRpm = totalViews > 0 ? (totalAdRev / (totalViews / 1000)) : 0;
+
+      const projected30dAd = (totalAdRev / 28) * 30;
+      const projected30dTotal = projected30dAd + extraIncome;
+      document.getElementById('runRateBadge').textContent = `30-Day Pace: $${projected30dTotal.toFixed(2)} / mo`;
+
+      document.getElementById('kpiRev').textContent = `$${totalCombinedRev.toFixed(2)}`;
+      const diffPct = (((totalCombinedRev - goal) / goal) * 100).toFixed(1);
+      document.getElementById('kpiRevSub').textContent = `${diffPct >= 0 ? '+' : ''}${diffPct}% vs $${goal.toFixed(0)} goal`;
+      document.getElementById('kpiRpm').textContent = `$${blendedRpm.toFixed(2)}`;
+      document.getElementById('dataSourceBadge').textContent = sourceLabel;
+
+      const progressPct = Math.min(100, Math.max(0, (totalCombinedRev / goal) * 100));
+      document.getElementById('recoveryBar').style.width = `${progressPct.toFixed(1)}%`;
+      document.getElementById('recoveryCurrentLabel').textContent =
+        `$${totalAdRev.toFixed(2)} AdSense + $${extraIncome.toFixed(2)} Extra = $${totalCombinedRev.toFixed(2)} total`;
+      document.getElementById('recoveryPctLabel').textContent = `${progressPct.toFixed(1)}% of $${goal.toFixed(0)} goal`;
+
+      if (blendedRpm > 0) {
+        const remainingDollars = Math.max(0, goal - extraIncome);
+        const neededViews = Math.ceil((remainingDollars / blendedRpm) * 1000);
+        document.getElementById('recoverySummaryText').textContent =
+          `About ${neededViews.toLocaleString()} monthly views needed at $${blendedRpm.toFixed(2)} per 1k views`;
+      } else {
+        document.getElementById('recoverySummaryText').textContent = 'About — monthly views needed';
+      }
+
+      renderAudienceSections(countries, sources, searchTerms, devices, countryVideos, topCountryCode, totalAdRev, sortedByRev);
+      renderCommentsSection(currentComments);
+      renderNextSteps(sortedByRev, totalCombinedRev, blendedRpm, goal, countries, sources, searchTerms);
+      renderFilteredTable(sortedByRev);
+
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels: trendData.labels,
+          datasets: [
+            {
+              label: 'Monthly AdSense ($)',
+              data: trendData.revenue,
+              borderColor: '#f43f5e',
+              backgroundColor: 'rgba(244, 63, 94, 0.15)',
+              fill: true,
+              tension: 0.35
+            },
+            {
+              label: `Goal ($${goal.toFixed(0)})`,
+              data: Array(trendData.labels.length).fill(goal),
+              borderColor: '#38bdf8',
+              borderDash: [6, 6],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          plugins: { legend: { labels: { color: '#cbd5e1' } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' }, beginAtZero: true }
+          }
+        }
+      });
+
+      if (videoChartInstance) videoChartInstance.destroy();
+      const top5 = sortedByRev.slice(0, 5);
+      videoChartInstance = new Chart(document.getElementById('videoChart'), {
+        type: 'bar',
+        data: {
+          labels: top5.map(v => v.title.length > 26 ? v.title.slice(0, 26) + '…' : v.title),
+          datasets: [{
+            label: '28-Day Earnings ($)',
+            data: top5.map(v => Number(v.revenue || 0)),
+            backgroundColor: '#38bdf8',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setActiveTab(btn.getAttribute('data-tab'));
+      });
+    });
+
+    document.getElementById('clearChecksBtn').addEventListener('click', () => {
+      localStorage.removeItem('yt_action_checks');
+      renderActionChecklist();
+    });
+
+    document.getElementById('goalInput').addEventListener('input', (e) => {
+      localStorage.setItem('yt_monthly_goal', e.target.value);
+      renderDashboard(
+        currentVideos.length ? currentVideos : DEMO_VIDEOS,
+        document.getElementById('dataSourceBadge').textContent
+      );
+    });
+
+    document.getElementById('extraIncomeInput').addEventListener('input', (e) => {
+      localStorage.setItem('yt_extra_income', e.target.value);
+      renderDashboard(
+        currentVideos.length ? currentVideos : DEMO_VIDEOS,
+        document.getElementById('dataSourceBadge').textContent
+      );
+    });
+
+    document.querySelectorAll('.sort-th').forEach(th => {
+      th.addEventListener('click', () => {
+        const clickedField = th.getAttribute('data-sort');
+        if (sortField === clickedField) {
+          sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          sortField = clickedField;
+          sortDir = 'desc';
+        }
+        renderFilteredTable(currentVideos);
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium px-3 py-1.5 rounded-md';
+        });
+        btn.className = 'filter-btn bg-sky-600 text-white text-xs font-medium px-3 py-1.5 rounded-md';
+        renderFilteredTable(currentVideos);
+      });
+    });
+
+    document.querySelectorAll('.cfilter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        commentFilter = btn.getAttribute('data-cfilter');
+        document.querySelectorAll('.cfilter-btn').forEach(b => {
+          b.className = 'cfilter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium px-3 py-1.5 rounded-md';
+        });
+        btn.className = 'cfilter-btn bg-sky-600 text-white text-xs font-medium px-3 py-1.5 rounded-md';
+        renderCommentsSection(currentComments);
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderFilteredTable(currentVideos);
+    });
+
+    async function loadLiveChannelData() {
+      if (!LIVE_ENDPOINT_URL || LIVE_ENDPOINT_URL.includes('YOUR_WEB_APP_URL_HERE')) {
+        renderDashboard(DEMO_VIDEOS, 'Showing Sample Data', DEMO_COUNTRIES, DEMO_SOURCES, DEMO_SEARCH_TERMS, DEMO_DEVICES, DEMO_COUNTRY_VIDEOS, 'KH', currentChannelStats, DEMO_COMMENTS);
+        return;
+      }
+
+      document.getElementById('dataSourceBadge').textContent = 'Pulling live data...';
+      try {
+        const res = await fetch(LIVE_ENDPOINT_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+
+        if (payload.monthly && payload.monthly.length > 0) {
+          trendData.labels = payload.monthly.map(m => m.month);
+          trendData.revenue = payload.monthly.map(m => Number(Number(m.revenue || 0).toFixed(2)));
+        }
+
+        const channelStats = payload.channelStats || currentChannelStats;
+        const videos = payload.videos && payload.videos.length > 0 ? payload.videos : DEMO_VIDEOS;
+        const countries = payload.countries && payload.countries.length > 0 ? payload.countries : DEMO_COUNTRIES;
+        const sources = payload.trafficSources && payload.trafficSources.length > 0 ? payload.trafficSources : DEMO_SOURCES;
+        const searchTerms = payload.searchTerms && payload.searchTerms.length > 0 ? payload.searchTerms : DEMO_SEARCH_TERMS;
+        const devices = payload.devices && payload.devices.length > 0 ? payload.devices : DEMO_DEVICES;
+        const countryVideos = payload.topCountryVideos && payload.topCountryVideos.length > 0 ? payload.topCountryVideos : DEMO_COUNTRY_VIDEOS;
+        const comments = Array.isArray(payload.recentComments) ? payload.recentComments : DEMO_COMMENTS;
+
+        localStorage.setItem('yt_dashboard_bundle', JSON.stringify({
+          trendData, channelStats, videos, countries, sources, searchTerms, devices, countryVideos, comments,
+          topCountryCode: payload.topCountryCode || 'US',
+          updatedAt: payload.updatedAt
+        }));
+
+        const stamp = payload.updatedAt ? new Date(payload.updatedAt).toLocaleString() : 'Just now';
+        renderDashboard(videos, `Live Data: ${stamp}`, countries, sources, searchTerms, devices, countryVideos, payload.topCountryCode || 'US', channelStats, comments);
+        return;
+      } catch (err) {
+        console.warn('Live fetch failed, falling back to saved/demo data:', err);
+      }
+
+      const saved = localStorage.getItem('yt_dashboard_bundle');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        trendData = parsed.trendData || trendData;
+        renderDashboard(
+          parsed.videos || DEMO_VIDEOS,
+          'Saved in Browser',
+          parsed.countries || DEMO_COUNTRIES,
+          parsed.sources || DEMO_SOURCES,
+          parsed.searchTerms || DEMO_SEARCH_TERMS,
+          parsed.devices || DEMO_DEVICES,
+          parsed.countryVideos || DEMO_COUNTRY_VIDEOS,
+          parsed.topCountryCode || 'US',
+          parsed.channelStats || currentChannelStats,
+          parsed.comments || DEMO_COMMENTS
+        );
+      } else {
+        renderDashboard(DEMO_VIDEOS, 'Showing Sample Data', DEMO_COUNTRIES, DEMO_SOURCES, DEMO_SEARCH_TERMS, DEMO_DEVICES, DEMO_COUNTRY_VIDEOS, 'KH', currentChannelStats, DEMO_COMMENTS);
+      }
+    }
+
+    document.getElementById('refreshLiveBtn').addEventListener('click', loadLiveChannelData);
+
+    document.getElementById('csvInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => {
+          const parsed = results.data
+            .filter(row => row['Video title'] && row['Video title'] !== 'Total')
+            .map(row => {
+              const views = parseFloat((row['Views'] || '0').replace(/,/g, '')) || 0;
+              const revKey = Object.keys(row).find(k => k.toLowerCase().includes('estimated revenue'));
+              const rpmKey = Object.keys(row).find(k => k.toLowerCase().includes('rpm'));
+              const revenue = parseFloat((row[revKey] || '0').replace(/[^0-9.-]+/g, '')) || 0;
+              const rpm = parseFloat((row[rpmKey] || '0').replace(/[^0-9.-]+/g, '')) || (views > 0 ? revenue / (views / 1000) : 0);
+              return { videoId: '', title: row['Video title'], views, avgViewPct: 0, subsGained: 0, subsLost: 0, netSubs: 0, decayPct: 0, rpm, revenue, rev365: revenue };
+            });
+
+          if (parsed.length > 0) {
+            renderDashboard(parsed, `CSV File: ${file.name}`);
+          }
+        }
+      });
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      localStorage.removeItem('yt_dashboard_bundle');
+      trendData = {
+        labels: ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+        revenue: [200, 182, 165, 148, 130, 112, 95, 78, 62, 48, 37, 30]
+      };
+      renderDashboard(DEMO_VIDEOS, 'Showing Sample Data', DEMO_COUNTRIES, DEMO_SOURCES, DEMO_SEARCH_TERMS, DEMO_DEVICES, DEMO_COUNTRY_VIDEOS, 'KH', currentChannelStats, DEMO_COMMENTS);
+    });
+
+    loadSavedInputs();
+    renderActionChecklist();
+    loadLiveChannelData();
+  </script>
+</body>
+</html>
